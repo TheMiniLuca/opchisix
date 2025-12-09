@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>로그인</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #fefefe; /* 버튼 텍스트색 */
+      --accent-soft: #1f2937;
+      --google-blue: #4285F4; /* Google 버튼 배경색 */
+      --google-blue-hover: #357ae8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Inter', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: var(--card);
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+      width: min(360px, 92vw);
+      border: 1px solid #1f2937;
+      text-align: center; /* 내용 중앙 정렬 */
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      color: var(--accent);
+    }
+    p {
+      margin: 0 0 24px; /* 버튼과의 간격 조정 */
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    .btn {
+      display: inline-block;
+      width: 100%; /* 너비를 카드에 맞게 확장 */
+      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--google-blue); /* Google 버튼 색상 적용 */
+      color: var(--accent); /* 버튼 텍스트색 */
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      text-decoration: none; /* 링크 밑줄 제거 */
+      transition: transform 0.05s ease, box-shadow 0.1s ease, background 0.1s ease;
+    }
+    .btn:hover {
+      background: var(--google-blue-hover); /* 호버 시 색상 변경 */
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>로그인</h1>
+  <p>Google 계정으로 로그인하여 시작하세요.</p>
+  <a class="btn" href="/oauth2/authorization/google">Google로 로그인</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Become Admin (Dev/OTP)</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f0f0f0; }
+        .container { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 350px; }
+        h2 { text-align: center; color: #333; margin-bottom: 1.5rem; }
+        .step { display: none; }
+        .step.active { display: block; }
+        input { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #0056b3; }
+        .msg { margin-top: 10px; text-align: center; color: #666; font-size: 0.9em; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Admin Promotion</h2>
+
+    <!-- Step 1: Secret Key -->
+    <div id="step1" class="step active">
+        <p>1. Enter Secret Key</p>
+        <input type="password" id="secretKey" placeholder="Secret Key">
+        <button onclick="requestOtp()">Request OTP</button>
+        <div id="msg1" class="msg"></div>
+    </div>
+
+    <!-- Step 2: OTP -->
+    <div id="step2" class="step">
+        <p>2. Enter Console OTP</p>
+        <p style="font-size:0.8em; color:#888;">Check the server console logs.</p>
+        <input type="text" id="otpCode" placeholder="6-digit Code">
+        <button onclick="verifyOtp()">Verify & Promote</button>
+        <div id="msg2" class="msg"></div>
+    </div>
+</div>
+
+<script>
+    async function requestOtp() {
+        const secret = document.getElementById('secretKey').value;
+        const msgDiv = document.getElementById('msg1');
+        msgDiv.textContent = "Requesting...";
+        msgDiv.className = "msg";
+
+        try {
+            const formData = new FormData();
+            formData.append('secret', secret);
+
+            const res = await fetch('/opme/request', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ secret: secret })
+            });
+
+            if (res.ok) {
+                msgDiv.innerHTML = "<span class='success'>OTP Sent to Console!</span>";
+                setTimeout(() => {
+                    document.getElementById('step1').classList.remove('active');
+                    document.getElementById('step2').classList.add('active');
+                }, 1000);
+            } else {
+                const txt = await res.text();
+                msgDiv.innerHTML = `<span class='error'>Error: ${txt}</span>`;
+            }
+        } catch (e) {
+            msgDiv.textContent = "Network Error";
+        }
+    }
+
+    async function verifyOtp() {
+        const otp = document.getElementById('otpCode').value;
+        const msgDiv = document.getElementById('msg2');
+        msgDiv.textContent = "Verifying...";
+        msgDiv.className = "msg";
+
+        try {
+            const res = await fetch('/opme/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ otp: otp })
+            });
+
+            if (res.ok) {
+                msgDiv.innerHTML = "<span class='success'>Success! You are ADMIN.</span><br><a href='/'>Go Home</a>";
+            } else {
+                const txt = await res.text();
+                msgDiv.innerHTML = `<span class='error'>Error: ${txt}</span>`;
+            }
+        } catch (e) {
+            msgDiv.textContent = "Network Error";
+        }
+    }
+</script>
+
+</body>
+</html>

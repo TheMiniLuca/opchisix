@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: backend
+  security:
+    oauth2:
+      client: {} # credentials are loaded from secret/google-oauth.json
+
+server:
+  port: 8080

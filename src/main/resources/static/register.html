@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>추가 정보 입력</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #fefefe;
+      --accent-soft: #1f2937;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Inter', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: var(--card);
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+      width: min(420px, 92vw);
+      border: 1px solid #1f2937;
+    }
+    h1 { margin: 0 0 12px; font-size: 20px; color: var(--accent); }
+    p { margin: 0 0 18px; color: var(--muted); line-height: 1.5; font-size: 14px; }
+    label { display: block; margin: 0 0 6px; font-size: 13px; color: var(--text); }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      margin: 0 0 14px;
+      border-radius: 10px;
+      border: 1px solid #2d3748;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus {
+      border-color: #4b5563;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.05);
+    }
+    button {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #0b0c10;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.05s ease, box-shadow 0.1s ease;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(0,0,0,0.25); }
+    .note { margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>추가 정보 입력</h1>
+    <p>닉네임과 게임 태그를 등록하세요. 로그인 상태여야 합니다.</p>
+    <form method="post" action="/register">
+      <label for="nickname">닉네임</label>
+      <input type="text" id="nickname" name="nickname" placeholder="예: DuelKing" required />
+
+      <label for="gametag">게임 태그</label>
+      <input type="text" id="gametag" name="gametag" placeholder="예: player#1234" />
+
+      <button type="submit">저장</button>
+    </form>
+    <div class="note">저장 후 홈으로 돌아가 환영 메시지를 확인하세요.</div>
+  </div>
+</body>
+</html>
+

@@ -2,6 +2,8 @@ package io.github.theminiluca.opchisix;
 
 import io.github.theminiluca.opchisix.domain.User;
 import io.github.theminiluca.opchisix.domain.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -17,6 +19,8 @@ import java.util.Optional;
 @RestController
 public class RegisterController {
 
+    private static final Logger logger = LoggerFactory.getLogger(RegisterController.class);
+
     private final UserRepository userRepository;
 
     public RegisterController(UserRepository userRepository) {
@@ -25,6 +29,7 @@ public class RegisterController {
 
     @GetMapping("/register")
     public org.springframework.web.servlet.view.RedirectView registerPage() {
+        logger.debug("Accessing register page");
         return new org.springframework.web.servlet.view.RedirectView("/register.html");
     }
 
@@ -35,23 +40,39 @@ public class RegisterController {
             @RequestParam(name = "gametag", required = false) String gameTag,
             Authentication authentication
     ) {
+        logger.info("Register/Update profile request received");
+
         if (authentication == null) {
+            logger.warn("Register failed: Unauthorized");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("login required");
         }
 
         Optional<User> userOpt = resolveUser(authentication);
         if (userOpt.isEmpty()) {
+            logger.warn("Register failed: User not found for auth: {}", authentication.getName());
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("user not found (re-login)");
         }
 
         User user = userOpt.get();
+        boolean updated = false;
+        
         if (nickname != null && !nickname.isBlank()) {
+            logger.info("Updating nickname for user {}: {} -> {}", user.getEmail(), user.getNickname(), nickname);
             user.setNickname(nickname.trim());
+            updated = true;
         }
         if (gameTag != null && !gameTag.isBlank()) {
+            logger.info("Updating gametag for user {}: {} -> {}", user.getEmail(), user.getGameTag(), gameTag);
             user.setGameTag(gameTag.trim());
+            updated = true;
         }
-        userRepository.save(user);
+        
+        if (updated) {
+            userRepository.save(user);
+            logger.info("Profile updated successfully for user {}", user.getEmail());
+        } else {
+            logger.info("No changes detected/applied for user {}", user.getEmail());
+        }
 
         return ResponseEntity.ok("profile updated");
     }
@@ -83,4 +104,7 @@ public class RegisterController {
         return o == null ? null : o.toString();
     }
 }
+
+
+
 

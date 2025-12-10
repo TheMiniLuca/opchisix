@@ -11,7 +11,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, CustomOAuth2UserService customOAuth2UserService) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, CustomOAuth2UserService customOAuth2UserService, io.github.theminiluca.opchisix.security.CustomAuthenticationFailureHandler failureHandler) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
@@ -19,9 +19,12 @@ public class SecurityConfig {
                                 "/",
                                 "/hello",
                                 "/login",
+                                "/signup", // Allow signup
                                 "/login/oauth2/**",
                                 "/login.html",
+                                "/signup.html", // Allow signup page
                                 "/opme",
+                                "/verify", // Allow email verification
                                 "/register",
                                 "/register.html",
                                 "/webjars/**",
@@ -35,12 +38,27 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login-process") // URL to submit login form
+                        .usernameParameter("email")
+                        .passwordParameter("password")
+                        .defaultSuccessUrl("/", true)
+                        .failureHandler(failureHandler)
+                        .permitAll()
+                )
                 .oauth2Login(oauth -> oauth
                         .loginPage("/login")
+                        .defaultSuccessUrl("/", true)
                         .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
                 )
-                .logout(logout -> logout.logoutSuccessUrl("/hello"));
+                .logout(logout -> logout.logoutSuccessUrl("/"));
         return http.build();
+    }
+
+    @Bean
+    public org.springframework.security.crypto.password.PasswordEncoder passwordEncoder() {
+        return new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
     }
 }
 

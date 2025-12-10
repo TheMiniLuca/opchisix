@@ -3,6 +3,8 @@ package io.github.theminiluca.opchisix.security;
 import io.github.theminiluca.opchisix.domain.Role;
 import io.github.theminiluca.opchisix.domain.User;
 import io.github.theminiluca.opchisix.domain.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
@@ -17,6 +19,8 @@ import java.util.UUID;
 
 @Service
 public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, OAuth2User> {
+
+    private static final Logger logger = LoggerFactory.getLogger(CustomOAuth2UserService.class);
 
     private final UserRepository userRepository;
     private final DefaultOAuth2UserService delegate = new DefaultOAuth2UserService();
@@ -38,8 +42,11 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
         String email = getAttr(attrs, "email");
         String name = getAttr(attrs, "name", email);
 
+        logger.debug("OAuth Login Attempt: Provider={}, Email={}", provider, email);
+
         User user = userRepository.findByProviderAndProviderId(provider, providerId)
                 .orElseGet(() -> {
+                    logger.info("New OAuth User detected. Creating account. Provider={}, Email={}", provider, email);
                     User u = new User();
                     u.setProvider(provider);
                     u.setProviderId(providerId);
@@ -47,9 +54,17 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
                     u.setUuid(UUID.randomUUID().toString());
                     return u;
                 });
+        
+        // Log if we are updating basic info
+        if (!Objects.equals(user.getEmail(), email) || !Objects.equals(user.getDisplayName(), name)) {
+             logger.debug("Updating user info for {}: email/name changed.", user.getUuid());
+        }
+        
         user.setEmail(email);
         user.setDisplayName(name);
         userRepository.save(user);
+
+        logger.info("OAuth User Loaded: {} ({}) [{}]", user.getEmail(), user.getUuid(), user.getRole());
 
         Map<String, Object> merged = new HashMap<>(attrs);
         merged.put("app_user_id", user.getUuid()); // internal stable UUID

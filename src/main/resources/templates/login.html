@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <title th:text="#{login.title}">Login - OpchiSix</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #fefefe;
+      --accent-soft: #1f2937;
+      --primary: #3b82f6;
+      --google-btn: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      width: 800px;
+      max-width: 90vw;
+      display: flex;
+      overflow: hidden;
+      border: 1px solid var(--accent-soft);
+    }
+
+    .left-panel,
+    .right-panel {
+      flex: 1;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .left-panel {
+      background: rgba(26, 30, 41, 0.5);
+      border-right: 1px solid var(--accent-soft);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: var(--accent);
+    }
+
+    .btn-google {
+      background: var(--google-btn);
+      color: #333;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.2s;
+    }
+
+    .btn-google:hover {
+      transform: translateY(-2px);
+    }
+
+    form {
+      width: 100%;
+      max-width: 300px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      background: var(--accent-soft);
+      border: 1px solid #333;
+      border-radius: 6px;
+      color: var(--text);
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button[type="submit"]:hover {
+      background: #2563eb;
+    }
+
+    .signup-link {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .signup-link a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .error-msg {
+      color: #ef4444;
+      margin-bottom: 15px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .success-msg {
+      color: #10b981;
+      margin-bottom: 15px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+        width: 350px;
+      }
+
+      .left-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--accent-soft);
+        padding: 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Left: Google -->
+    <div class="left-panel">
+      <h2 th:text="#{login.header.social}">Social Login</h2>
+      <a href="/oauth2/authorization/google" class="btn-google">
+        <!-- SVG Icon omitted for brevity -->
+        <svg width="18" height="18" viewBox="0 0 18 18">
+          <path
+            d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"
+            fill="#4285F4" />
+          <path
+            d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.716H.957v2.332A8.997 8.997 0 0 0 9 18z"
+            fill="#34A853" />
+          <path
+            d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"
+            fill="#FBBC05" />
+          <path
+            d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.157 6.656 3.58 9 3.58z"
+            fill="#EA4335" />
+        </svg>
+        <span th:text="#{login.btn.google}">Sign in with Google</span>
+      </a>
+      <p style="margin-top: 15px; color: var(--muted); font-size: 0.8rem;" th:text="#{login.desc.social}">
+        빠르고 간편하게 시작하세요.
+      </p>
+    </div>
+
+    <!-- Right: Form -->
+    <div class="right-panel">
+      <h2 th:text="#{login.header.account}">Account Login</h2>
+
+      <div th:if="${param.error}" class="error-msg">
+        <span th:if="${param.error[0] == 'disabled'}" th:text="#{login.msg.error.disabled}">Email verification
+          required.</span>
+        <span th:if="${param.error[0] != 'disabled'}" th:text="#{login.msg.error.default}">Invalid email or
+          password.</span>
+      </div>
+      <div th:if="${error}" class="error-msg" th:text="${error}"></div>
+      <div th:if="${param.logout}" class="success-msg" th:text="#{login.msg.logout}">
+        Logged out successfully.
+      </div>
+      <div th:if="${message}" class="success-msg" th:text="${message}"></div>
+
+      <form action="/login-process" method="post">
+        <label for="email" th:text="#{login.label.email}">Email</label>
+        <input type="email" id="email" name="email" required th:placeholder="#{login.placeholder.email}">
+
+        <label for="password" th:text="#{login.label.password}">Password</label>
+        <input type="password" id="password" name="password" required th:placeholder="#{login.placeholder.password}">
+
+        <button type="submit" th:text="#{login.btn.submit}">Sign In</button>
+      </form>
+
+      <div class="signup-link">
+        <a href="/signup" th:text="#{login.link.signup}">New here? Create an account</a>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

@@ -41,6 +41,15 @@ public class User {
 
     private Instant updatedAt;
 
+    @Column
+    private String password;
+
+    @Column(nullable = false)
+    private boolean enabled = true; // Default true (for oauth), set false for email signup
+
+    @Column
+    private String verificationCode;
+
     @PreUpdate
     void onUpdate() {
         this.updatedAt = Instant.now();
@@ -120,6 +129,30 @@ public class User {
 
     public void setUuid(String uuid) {
         this.uuid = uuid;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+
+    public String getVerificationCode() {
+        return verificationCode;
+    }
+
+    public void setVerificationCode(String verificationCode) {
+        this.verificationCode = verificationCode;
     }
 }
 

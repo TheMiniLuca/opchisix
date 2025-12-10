@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>OpchiSix</title>
+    <style>
+        :root {
+            --bg: #0b0c10;
+            --card: #111827;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --accent: #fefefe;
+            --accent-soft: #1f2937;
+            --primary: #3b82f6;
+            --user-badge: #10b981;
+            --admin-badge: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(11, 12, 16, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--accent-soft);
+            position: fixed;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-item {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            color: var(--accent);
+        }
+
+        .btn-logout {
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 60px;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, #9ca3af 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            color: var(--muted);
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+
+        .profile-card {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid var(--accent-soft);
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 320px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--accent-soft);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--muted);
+        }
+
+        .profile-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-email {
+            font-size: 0.95rem;
+            color: var(--muted);
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            font-weight: 800;
+            vertical-align: middle;
+        }
+
+        .badge-user {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--user-badge);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .badge-admin {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--admin-badge);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-login {
+            background: var(--accent);
+            color: #000;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 255, 255, 0.15);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Top Navbar (Only for Authenticated Users) -->
+    <header class="navbar" th:if="${authenticated}">
+        <a href="/" class="logo">OpchiSix</a>
+        <div class="nav-links">
+            <span class="nav-item" th:text="#{common.menu.community}">Community</span>
+            <span class="nav-item" th:text="#{common.menu.games}">Games</span>
+            <a href="/logout" class="nav-item btn-logout" th:text="#{home.btn.logout}">Logout</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Guest View -->
+            <div th:unless="${authenticated}">
+                <h1 th:utext="#{home.welcome}">Welcome to<br>OpchiSix</h1>
+                <p th:utext="#{home.desc.guest}">궁극의 게임 커뮤니티에 오신 것을 환영합니다.<br>지금 바로 시작하세요.</p>
+                <a href="/login" class="btn-login" th:text="#{home.btn.login_signup}">로그인 / 회원가입</a>
+            </div>
+
+            <!-- User View -->
+            <div th:if="${authenticated}">
+                <h1 th:text="#{home.welcome_back}">Welcome Back</h1>
+                <div class="profile-card">
+                    <div class="avatar">👤</div>
+                    <div class="profile-name">
+                        <span th:text="${name}">User</span>
+                        <span th:class="'badge ' + (${role} == 'ADMIN' ? 'badge-admin' : 'badge-user')"
+                            th:text="${role}">USER</span>
+                    </div>
+                    <!-- <div class="profile-email">user@example.com</div> -->
+                </div>
+                <p th:text="#{home.desc.user}">오늘도 즐거운 플레이 되세요!</p>
+            </div>
+        </div>
+    </main>
+
+</body>
+
+</html>

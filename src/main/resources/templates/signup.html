@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{signup.title}">Sign Up - OpchiSix</title>
+    <style>
+        :root {
+            --bg: #0b0c10;
+            --card: #111827;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --accent: #fefefe;
+            --accent-soft: #1f2937;
+            --primary: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--card);
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            width: 400px;
+            padding: 40px;
+            border: 1px solid var(--accent-soft);
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 25px;
+            color: var(--accent);
+        }
+
+        form {
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 18px;
+            background: var(--accent-soft);
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: var(--text);
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        .footer-link {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .footer-link a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        /* HTML5 Validation Feedback */
+        input:invalid:not(:placeholder-shown) {
+            border-color: #ef4444;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23ef4444' viewBox='0 0 16 16'%3E%3Cpath d='M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 30px;
+        }
+
+        input:valid:not(:placeholder-shown) {
+            border-color: #10b981;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2 th:text="#{signup.header}">Create Account</h2>
+
+        <div th:if="${error}" class="error-msg" th:text="${error}"></div>
+
+        <form action="/signup" method="post">
+            <label for="nickname" th:text="#{signup.label.nickname}">Nickname</label>
+            <input type="text" id="nickname" name="nickname" required th:placeholder="#{signup.placeholder.nickname}"
+                th:value="${nickname}">
+
+            <label for="email" th:text="#{signup.label.email}">Email</label>
+            <input type="email" id="email" name="email" required th:placeholder="#{signup.placeholder.email}"
+                th:value="${email}">
+            <div th:if="${emailError}" class="error-msg" th:text="${emailError}"
+                style="margin-top: -15px; text-align: left; font-size: 0.8rem;"></div>
+
+            <label for="password" th:text="#{signup.label.password}">Password</label>
+            <input type="password" id="password" name="password" required
+                th:placeholder="#{signup.placeholder.password}" pattern="^(?=.*[a-zA-Z])(?=.*[0-9]).{8,}$"
+                th:title="#{signup.msg.password.weak}">
+            <div th:if="${passwordError}" class="error-msg" th:text="${passwordError}"
+                style="margin-top: -15px; text-align: left; font-size: 0.8rem;"></div>
+
+            <label for="confirmPassword" th:text="#{signup.label.confirm}">Confirm Password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" required
+                th:placeholder="#{signup.placeholder.confirm}">
+            <div th:if="${matchError}" class="error-msg" th:text="${matchError}"
+                style="margin-top: -15px; text-align: left; font-size: 0.8rem;"></div>
+
+            <button type="submit" id="submitBtn" th:text="#{signup.btn.submit}">Register</button>
+        </form>
+
+        <div class="footer-link">
+            <a href="/login" th:text="#{signup.link.login}">Already have an account? Login</a>
+        </div>
+    </div>
+</body>
+
+</html>

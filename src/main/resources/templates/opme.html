@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <title>관리자 승격</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #fefefe;
+      --accent-soft: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      width: min(360px, 92vw);
+      border: 1px solid #1f2937;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      color: var(--accent);
+    }
+
+    p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    label {
+      display: block;
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      margin: 0 0 14px;
+      border-radius: 10px;
+      border: 1px solid #2d3748;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #4b5563;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #0b0c10;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.05s ease, box-shadow 0.1s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* OTP Logic Styles */
+    .hidden {
+      display: none;
+    }
+
+    .msg {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .error {
+      color: #ff6b6b;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>관리자 승격</h1>
+
+    <!-- Step 1: Request -->
+    <div id="step1">
+      <p>시크릿 키를 입력하여 OTP를 요청하세요.<br>로그인 상태여야 합니다.</p>
+      <label for="secret">시크릿 키</label>
+      <input type="password" id="secret" placeholder="Secret key" onkeypress="if(event.key==='Enter') requestOtp()" />
+      <button onclick="requestOtp()">OTP 요청</button>
+    </div>
+
+    <!-- Step 2: Verify -->
+    <div id="step2" class="hidden">
+      <p>서버 콘솔에 출력된 6자리 코드를 입력하세요.</p>
+      <label for="otp">OTP 코드</label>
+      <input type="text" id="otp" placeholder="123456" onkeypress="if(event.key==='Enter') verifyOtp()" />
+      <button onclick="verifyOtp()">인증 확인</button>
+    </div>
+
+    <div id="msg" class="msg"></div>
+    <div class="note">성공 후 자동으로 관리자 권한이 적용됩니다.</div>
+  </div>
+
+  <script>
+    async function requestOtp() {
+      const secret = document.getElementById('secret').value;
+      const msg = document.getElementById('msg');
+      msg.textContent = "요청 중...";
+      msg.className = "msg";
+
+      try {
+        const res = await fetch('/opme/request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ secret: secret })
+        });
+        if (res.ok) {
+          msg.textContent = "OTP 발송됨! 콘솔을 확인하세요.";
+          document.getElementById('step1').classList.add('hidden');
+          document.getElementById('step2').classList.remove('hidden');
+          document.getElementById('otp').focus();
+        } else {
+          msg.textContent = await res.text();
+          msg.className = "msg error";
+        }
+      } catch (e) {
+        msg.textContent = "네트워크 오류";
+        msg.className = "msg error";
+      }
+    }
+
+    async function verifyOtp() {
+      const otp = document.getElementById('otp').value;
+      const msg = document.getElementById('msg');
+      msg.textContent = "확인 중...";
+      msg.className = "msg";
+
+      try {
+        const res = await fetch('/opme/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ otp: otp })
+        });
+        if (res.ok) {
+          msg.innerHTML = "승격 성공! <a href='/' style='color:#fff; text-decoration:underline;'>홈으로 이동</a>";
+          // setTimeout(() => window.location.href = '/', 1500); 
+        } else {
+          msg.textContent = await res.text();
+          msg.className = "msg error";
+        }
+      } catch (e) {
+        msg.textContent = "네트워크 오류";
+        msg.className = "msg error";
+      }
+    }
+  </script>
+</body>
+
+</html>

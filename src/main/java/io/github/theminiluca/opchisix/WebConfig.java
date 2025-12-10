@@ -8,8 +8,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
-        // Serve static login page while keeping URL as /login
-        registry.addViewController("/login").setViewName("forward:/login.html");
+        // Removed ambiguous /login mapping
     }
 }
+
+
+
 
